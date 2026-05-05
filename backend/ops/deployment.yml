@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: configmaps-secrets-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: todo-backend
+  template:
+    metadata:
+      labels:
+        app: todo-backend
+    spec:
+      containers:
+      - name: todo-backend  
+        image: adunarkar947/test_docker_image:5
+        ports:
+        - containerPort: 3000
+        # env:
+        # - name: PORT
+        #   valueFrom:  
+        #     configMapKeyRef:
+        #       name: backend-configmap # NAME OF OUR CM.YML
+        #       key: port
+        # - name: DATABASE_URL
+        #   valueFrom:  
+        #     secretKeyRef:
+        #       name: backend-secret # NAME OF OUR secret.YML
+        #       key: database_url
+        volumeMounts:
+          - name: env-file
+            readOnly: true
+            mountPath: "/app/secrets" # make a subfolder always or else its overwritten
+      volumes:
+      - name: env-file
+        secret: 
+          secretName: backend-secret
